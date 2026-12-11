@@ -5,8 +5,11 @@
 import * as p from 'path';
 import {compilerModule} from './compiler-module';
 
-/** The full command for the embedded compiler executable. */
-export const compilerCommand = (() => {
+/**
+ * The command for the embedded Dart Sass executable, or `undefined` if none is
+ * installed for this platform.
+ */
+const embeddedCommand = (() => {
   try {
     return [
       require.resolve(
@@ -33,6 +36,20 @@ export const compilerCommand = (() => {
       throw e;
     }
   }
+
+  return undefined;
+})();
+
+/**
+ * Whether an embedded Dart Sass executable is available. When it isn't (for
+ * example on FreeBSD), the pure JS `sass` package is used instead, since it
+ * doesn't support the embedded protocol.
+ */
+export const embeddedCompilerAvailable = embeddedCommand !== undefined;
+
+/** The full command for the embedded compiler executable. */
+export const compilerCommand = (() => {
+  if (embeddedCommand) return embeddedCommand;
 
   try {
     return [

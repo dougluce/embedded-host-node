@@ -17,7 +17,7 @@ import {
   newCompileStringRequest,
   promiseWithResolvers,
 } from './utils';
-import {compilerCommand} from '../compiler-path';
+import {compilerCommand, embeddedCompilerAvailable} from '../compiler-path';
 import {activeDeprecationOptions} from '../deprecations';
 import {FunctionRegistry} from '../function-registry';
 import {ImporterRegistry} from '../importer-registry';
@@ -293,5 +293,11 @@ interface ActiveCompilation {
 }
 
 export async function initAsyncCompiler(): Promise<AsyncCompiler> {
+  if (!embeddedCompilerAvailable) {
+    throw new Error(
+      "Compilers can't be initialized without an embedded Dart Sass " +
+        "executable, which isn't available on this platform.",
+    );
+  }
   return new AsyncCompiler(initFlag);
 }
